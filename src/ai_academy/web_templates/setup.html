@@ -3,60 +3,46 @@
 <div class="classroom-grid">
   <div>
     <section class="card">
-      <span class="badge">운영자용 1일 완성 가이드</span>
-      <span class="badge badge-amber">⏱️ 총 예상 시간: 약 65분 (직접 클릭·복붙)</span>
-      <h1>🛠️ 하루 만에 끝내는 유튜브 완전자동화 1일 셋업</h1>
-      <p>링크 타고 들어가서 → 다운로드 받고 → 오른쪽 사이드바에서 단계 체크하며 <strong>실제 걸리는 시간</strong>까지 측정해 보세요!</p>
+      <span class="badge">가장 쉬운 3분 셋업</span>
+      <span class="badge badge-emerald">Google Cloud 불필요 옵션 지원</span>
+      <h1>🛠️ 버튼만 눌러 끝내는 완전자동화 1일 셋업</h1>
+      <p>이제 메모장으로 <code>.env</code>를 편집하거나 복잡한 Google Cloud 설정을 할 필요가 없습니다! 내 PC 폴더의 <strong><code>시작하기.bat</code></strong>을 더블클릭하면 모든 설정을 버튼으로 끝낼 수 있어요.</p>
       <div class="action-row">
-        <a class="btn btn-primary" href="https://github.com/{{ github_repo }}/actions" target="_blank" rel="noopener">GitHub Actions 열기 ↗</a>
-        <a class="btn btn-emerald" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini API 키 발급 ↗</a>
-        <a class="btn btn-outline" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube API 설정 ↗</a>
+        <a class="btn btn-emerald" href="make_youtube_blueprint.json" download="make_youtube_blueprint.json">⬇ Make.com 자동업로드 설계도 받기</a>
+        <a class="btn btn-primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🌐 Gemini API 키 발급 ↗</a>
+        <a class="btn btn-outline" href="https://www.make.com/en/register" target="_blank" rel="noopener">🌐 Make.com 무료 열기 ↗</a>
       </div>
     </section>
 
     <section class="card">
-      <h2>📋 단계별 복붙 명령어 (클릭 한 번으로 복사)</h2>
+      <h2>📋 초간단 복붙 명령어 (필요할 때 클릭 1번 복사)</h2>
 
       <div class="prompt-card">
-        <strong>Step 1. GitHub 워크플로우 권한 추가 & 코드 푸시 (아직 푸시 안 된 경우)</strong>
-        <pre class="prompt-pre" id="cmd-1">gh auth refresh -s workflow
-git push -u origin main</pre>
-        <button type="button" class="btn btn-primary" data-copy-target="cmd-1">📋 명령어 복사</button>
+        <strong>Step 1. 쉬운 브라우저 설정 마법사 열기 (윈도우에선 <code>시작하기.bat</code> 더블클릭과 동일)</strong>
+        <pre class="prompt-pre" id="cmd-1">uv run academy setup-ui</pre>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" data-copy-target="cmd-1">📋 명령어 복사</button>
+          <button type="button" class="btn btn-outline" data-speak-target="cmd-1">🔊 듣기</button>
+        </div>
       </div>
 
       <div class="prompt-card">
-        <strong>Step 2. 환경 점검 + YouTube 1회 로그인 + GitHub Secrets 자동 등록</strong>
-        <pre class="prompt-pre" id="cmd-2">uv run academy doctor
-uv run academy setup-youtube
-uv run academy setup-github</pre>
+        <strong>Step 2. 터미널 대화형 마법사로 1분 만에 끝내기</strong>
+        <pre class="prompt-pre" id="cmd-2">uv run academy setup</pre>
         <button type="button" class="btn btn-primary" data-copy-target="cmd-2">📋 명령어 복사</button>
       </div>
 
       <div class="prompt-card">
-        <strong>Step 3. 1강(L001) 실전 생성 + 안전모드(private) YouTube 업로드</strong>
+        <strong>Step 3. 1강 실전 생성 + 안전모드(private) 자동 업로드 확인</strong>
         <pre class="prompt-pre" id="cmd-3">uv run academy run --lesson L001 --format both --privacy private --upload</pre>
         <button type="button" class="btn btn-primary" data-copy-target="cmd-3">📋 명령어 복사</button>
       </div>
-
-      <div class="prompt-card">
-        <strong>Step 4. (선택) ChatGPT Plus($20) 웹창에서 직접 만든 대본 JSON으로 영상 렌더링</strong>
-        <pre class="prompt-pre" id="cmd-4">uv run academy run --lesson L001 --from-script my_lesson.json --no-upload</pre>
-        <button type="button" class="btn btn-primary" data-copy-target="cmd-4">📋 명령어 복사</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>⚠️ 실패 없는 OAuth 필수 주의사항 2가지</h2>
-      <ul>
-        <li><strong>7일 만료 방지:</strong> Google Cloud Console → OAuth 동의 화면에서 반드시 <strong>[앱 게시 (Publish App)]</strong> 버튼을 눌러 <em>프로덕션</em> 상태로 전환하세요.</li>
-        <li><strong>초기 비공개 안전 모드:</strong> Google의 무료 YouTube API 감사(Audit) 전까지는 비인증 앱이 올린 영상이 자동으로 <code>private</code>로 잠깁니다. 처음에는 <code>--privacy private</code>로 검수 후 스튜디오에서 공개하고, 완전 무인 공개 발행을 원하면 <a href="https://support.google.com/youtube/contact/yt_api_form" target="_blank" rel="noopener">무료 YouTube API 감사 신청 ↗</a>을 진행하세요.</li>
-      </ul>
     </section>
   </div>
 
-  <aside class="sidebar-sticky">
+  <aside class="sidebar-sticky" aria-label="셋업 단계별 체크리스트와 타이머">
     <div class="timer-box">
-      <div style="font-weight:800;">⏱️ 1일 셋업 타이머</div>
+      <div style="font-weight:900;">⏱️ 1일 셋업 타이머</div>
       <div class="timer-display" id="timer-display">00:00</div>
       <div class="timer-controls">
         <button type="button" class="timer-btn primary" id="timer-start">▶ 측정 시작</button>
@@ -64,7 +50,7 @@ uv run academy setup-github</pre>
         <button type="button" class="timer-btn" id="timer-reset">↺ 초기화</button>
       </div>
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-      <div id="progress-label" style="margin-top:8px; font-weight:800;">0 / {{ setup_steps|length }} 단계 완료</div>
+      <div id="progress-label" style="margin-top:8px; font-weight:900;">0 / {{ setup_steps|length }} 단계 완료</div>
     </div>
 
     <div class="card" style="padding:18px;">
@@ -72,7 +58,7 @@ uv run academy setup-github</pre>
       {% for st in setup_steps %}
         <div class="step-card" data-step="setup-{{ loop.index }}">
           <div class="step-header">
-            <input type="checkbox" class="step-checkbox" aria-label="{{ st.title }}" />
+            <input type="checkbox" class="step-checkbox" aria-label="{{ loop.index }}단계 {{ st.title }}" />
             <div style="flex:1;">
               <div class="step-title">{{ loop.index }}단계. {{ st.title }}</div>
               <div class="step-meta">
@@ -80,15 +66,22 @@ uv run academy setup-github</pre>
                 <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
               </div>
               <div class="step-desc">{{ st.desc }}</div>
-              {% if st.url %}
-                <div style="margin-top:8px;">
-                  <a class="btn btn-outline" href="{{ st.url }}" target="_blank" rel="noopener">{{ st.url_label }} ↗</a>
-                </div>
-              {% endif %}
+              <div class="action-row" style="margin-top:8px;">
+                <button type="button" class="btn btn-sm btn-outline" data-speak-text="{{ loop.index }}단계 {{ st.title }}. {{ st.desc }}">🔊 듣기</button>
+                {% if st.url %}
+                  <a class="btn btn-sm btn-outline" href="{{ st.url }}" target="_blank" rel="noopener">{{ st.url_label }} ↗</a>
+                {% endif %}
+              </div>
             </div>
           </div>
         </div>
       {% endfor %}
+
+      <div class="focus-nav" aria-label="집중 모드 단계 이동">
+        <button type="button" class="btn btn-outline" id="focus-prev">◀ 이전 단계</button>
+        <button type="button" class="btn btn-emerald" id="focus-next">✅ 완료하고 다음 단계 ▶</button>
+      </div>
+
       <div id="celebration-box" class="celebration">
         <strong>🎉 완전자동화 셋업 완료!</strong>
         <p id="celebration-summary" style="margin:6px 0 0;"></p>

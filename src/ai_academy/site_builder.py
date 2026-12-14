@@ -31,53 +31,46 @@ TREND_CHANNELS = [
 
 SETUP_STEPS = [
     {
-        "title": "GitHub 워크플로우 권한 추가 및 저장소 푸시",
-        "est_label": "2분",
-        "desc": "터미널에서 왼쪽 Step 1 명령어(gh auth refresh -s workflow 및 git push)를 복사해 실행합니다.",
-        "url": "https://github.com/SYLforge/ai-easy-academy",
-        "url_label": "GitHub 저장소 열기",
+        "title": "내 PC에서 '시작하기.bat' 더블클릭해 설정 창 열기",
+        "est_label": "1분",
+        "desc": "d:\\ai_learn 폴더의 '시작하기.bat'을 더블클릭하거나 터미널에 'uv run academy setup-ui'를 입력해 쉬운 설정 화면을 엽니다.",
+        "url": "",
+        "url_label": "",
     },
     {
-        "title": "GitHub Pages 켜기 (인터랙티브 교실 배포)",
+        "title": "Gemini API 키 발급 후 설정 창에 붙여넣고 [저장 & 테스트]",
         "est_label": "2분",
-        "desc": "저장소 Settings → Pages → Build and deployment Source를 'GitHub Actions'로 선택합니다.",
-        "url": "https://github.com/SYLforge/ai-easy-academy/settings/pages",
-        "url_label": "Pages 설정 바로가기",
-    },
-    {
-        "title": "Google Gemini API 키 발급 및 .env 저장",
-        "est_label": "8분",
-        "desc": "Google AI Studio에서 API 키를 발급받아 .env.example을 복사한 .env 파일의 GEMINI_API_KEY= 뒤에 붙여넣으세요.",
+        "desc": "Google AI Studio에서 [API 키 만들기]로 키를 복사해 설정 창 1단계에 붙여넣고 저장 버튼만 누르세요. (.env 자동 저장)",
         "url": "https://aistudio.google.com/apikey",
         "url_label": "AI Studio 키 발급",
     },
     {
-        "title": "Google Cloud 프로젝트 생성 & YouTube Data API v3 사용 설정",
+        "title": "Make.com 설계도(blueprint.json) 불러오기 & 구글 로그인 1번",
+        "est_label": "3분",
+        "desc": "설계도 파일을 내려받아 Make.com 새 시나리오에 Import Blueprint 한 뒤, YouTube 칸에서 구글 로그인 1번만 허용하세요.",
+        "url": "https://www.make.com/en/register",
+        "url_label": "Make.com 무료 열기",
+    },
+    {
+        "title": "Make Webhook 주소를 설정 창 2단계에 붙여넣기",
+        "est_label": "1분",
+        "desc": "Make 첫 번째 Webhook 모듈의 주소(https://hook...)를 복사해 설정 창에 붙여넣고 저장합니다.",
+        "url": "",
+        "url_label": "",
+    },
+    {
+        "title": "GitHub Pages 켜기 & [GitHub Secrets 자동 등록] 클릭",
+        "est_label": "2분",
+        "desc": "GitHub Pages Source를 'GitHub Actions'로 고른 뒤, 설정 창 3단계 [GitHub Secrets에 자동 등록하기] 버튼을 누르세요.",
+        "url": "https://github.com/SYLforge/ai-easy-academy/settings/pages",
+        "url_label": "Pages 설정 바로가기",
+    },
+    {
+        "title": "1강(L001) 실전 자동 생성·업로드 & 무인 스케줄 확인",
         "est_label": "5분",
-        "desc": "새 프로젝트 ai-easy-academy를 만들고 YouTube Data API v3를 '사용(Enable)' 누르세요.",
-        "url": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
-        "url_label": "YouTube API 켜기",
-    },
-    {
-        "title": "OAuth 동의 화면 '외부 + 앱 게시(Publish App)' 설정",
-        "est_label": "7분",
-        "desc": "7일 만료 방지를 위해 동의 화면에서 반드시 [앱 게시]를 누르고, 범위(youtube.upload, youtube)를 추가하세요.",
-        "url": "https://console.cloud.google.com/apis/credentials/consent",
-        "url_label": "OAuth 동의 화면",
-    },
-    {
-        "title": "데스크톱 OAuth 클라이언트 JSON 다운로드 & 1회 로그인",
-        "est_label": "8분",
-        "desc": "OAuth 클라이언트 ID(데스크톱 앱) JSON을 secrets/youtube_client_secret.json에 저장한 뒤 academy setup-youtube를 실행합니다.",
-        "url": "https://console.cloud.google.com/apis/credentials",
-        "url_label": "인증 정보 다운로드",
-    },
-    {
-        "title": "GitHub Secrets 자동 등록 & 1강 안전모드 업로드 확인",
-        "est_label": "10분",
-        "desc": "왼쪽 Step 2~3 명령어로 시크릿 등록 후 1강을 private 모드로 업로드해 YouTube Studio에서 확인합니다.",
-        "url": "https://studio.youtube.com/",
-        "url_label": "YouTube Studio 확인",
+        "desc": "GitHub Actions에서 'Publish AI Academy Lesson'을 1회 수동 실행하거나 터미널 명령으로 첫 영상을 확인합니다.",
+        "url": "https://github.com/SYLforge/ai-easy-academy/actions",
+        "url_label": "GitHub Actions 열기",
     },
 ]
 
@@ -218,9 +211,12 @@ def build_site(config: AppConfig) -> Path:
             if p.is_dir() and (p / "index.html").exists():
                 available_lessons.add(p.name)
 
-    # Setup page
+    # Setup page + downloadable Make.com Blueprint
     setup_dir = site_dir / "setup"
     setup_dir.mkdir(parents=True, exist_ok=True)
+    blueprint_src = config.assets_dir / "make_youtube_blueprint.json"
+    if blueprint_src.exists():
+        shutil.copyfile(blueprint_src, setup_dir / "make_youtube_blueprint.json")
     setup_html = env.get_template("setup.html").render(
         page_title="1일 셋업 가이드",
         page_id="operator_setup",

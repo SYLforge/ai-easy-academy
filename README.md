@@ -4,24 +4,25 @@
 
 ---
 
-## 🌟 이 프로젝트의 3가지 핵심 특징
+## 🌟 이 프로젝트의 4가지 핵심 특징
 
 1. **누구나 5분 안에 따라 하는 2026 초간단 AI 레시피**
    - 비싼 ChatGPT Pro(\$100~\$500) 대신 **ChatGPT Plus (\$20/월) + 무료 2026 AI 툴**(NotebookLM, Gamma, Suno, Lovable, Sora/Veo/Kling, Genspark)을 기준으로 가르칩니다.
    - **코드깎는노인**의 '맥락(Why) 프롬프트', **조코딩**의 '바이브 코딩', **Jeff Su**의 '4칸 공식' 등 국내외 14개 핵심 채널 노하우를 초등학생·어르신 눈높이로 쉽게 변환했습니다.
-2. **100% 투명한 프롬프트 & 실시간 타이머 교실**
-   - 모든 강의마다 **사이드바 체크리스트 + 실시간 스톱워치 + 통째로 복붙 프롬프트 + `.txt`/`.md` 다운로드** 웹페이지가 자동 생성됩니다.
-   - 파이프라인에 쓰이는 모든 AI 프롬프트도 [`prompts/`](prompts/)에 100% 공개되어 있습니다.
-3. **완전 무인(Unattended) 자동화 파이프라인**
-   - `GitHub Actions`가 매주 화·목·토 오전 9시(KST)마다 커리큘럼 확인(부족 시 다음 6강 자동 추가) → 대본·일러스트·한국어 TTS 생성 → 롱폼(1920×1080) & 쇼츠(1080×1920) & 썸네일 렌더링 → YouTube 업로드 → GitHub Pages 웹 교실 배포까지 자동으로 처리합니다.
+2. **장애인·초등학생·어르신 모두를 위한 유니버설 접근성 (WCAG AAA)**
+   - **🔊 한국어 음성 읽어주기(속도 조절)** + **🎯 한 단계씩 집중 보기 모드** + **4단계 글씨 확대** + **초고대비 모드** + **원터치 키보드 단축키**(`Space` 타이머, `R` 듣기, `N` 다음 단계, `C` 복사, `F` 집중 모드).
+3. **100% 투명한 프롬프트 & 실시간 타이머 교실**
+   - 모든 강의마다 **사이드바 체크리스트 + 실시간 스톱워치 + 통째로 복붙 프롬프트 + `.txt`/`.md` 다운로드** 웹페이지가 자동 생성되며, 파이프라인 프롬프트 전체도 [`prompts/`](prompts/)에 공개되어 있습니다.
+4. **Google Cloud 없이도 가능한 완전 무인(Unattended) 자동화**
+   - 윈도우에서 **[`시작하기.bat`](시작하기.bat)** 더블클릭(또는 `uv run academy setup-ui`)으로 키 입력 + [Make.com 설계도](assets/make_youtube_blueprint.json) 연결 + GitHub Secrets 동기화까지 한 번에 끝납니다.
 
 ---
 
 ## 🔗 바로가기
 
 - 🌐 **인터랙티브 따라하기 웹 교실**: https://sylforge.github.io/ai-easy-academy/
-- 🎓 **1강 따라하기 체험판(타이머·복붙 테스트)**: https://sylforge.github.io/ai-easy-academy/demo/
-- 🛠️ **운영자용 1일 셋업 가이드(타이머·링크 포함)**: [`SETUP.md`](SETUP.md) | [웹 버전 열기](https://sylforge.github.io/ai-easy-academy/setup/)
+- 🎓 **1강 따라하기 체험판(음성·집중모드·타이머)**: https://sylforge.github.io/ai-easy-academy/demo/
+- 🛠️ **3분 셋업 가이드**: [`SETUP.md`](SETUP.md) | [웹 버전 열기](https://sylforge.github.io/ai-easy-academy/setup/)
 - 🚀 **2026 AI 트렌드 & 14개 채널 벤치마크 리포트**: [`research/2026_ai_trends_and_channels.md`](research/2026_ai_trends_and_channels.md)
 - 📋 **100% 투명 공개 프롬프트**: [`prompts/`](prompts/) (`ChatGPT Plus 웹 복붙용` 포함)
 
@@ -30,7 +31,11 @@
 ## ⚡ 빠른 명령어
 
 ```powershell
-# 1. 환경 진단
+# 0. 가장 쉬운 방법: 브라우저 설정 도우미 열기 (윈도우에선 시작하기.bat 더블클릭)
+uv run academy setup-ui
+
+# 1. 터미널 1줄 대화형 셋업 & 환경 진단
+uv run academy setup
 uv run academy doctor
 
 # 2. API 키 없이 1강 모의 영상 + 웹 교실 미리보기 생성
@@ -39,7 +44,7 @@ uv run academy run --lesson L001 --format both --no-upload --mock
 # 3. ChatGPT Plus($20) 웹에서 만든 JSON 대본으로 영상 제작
 uv run academy run --lesson L001 --from-script my_lesson.json --no-upload
 
-# 4. 실전 생성 + 안전모드(private) YouTube 업로드
+# 4. 실전 생성 + 안전모드(private) 자동 YouTube 업로드 (Webhook 또는 OAuth)
 uv run academy run --lesson L001 --format both --privacy private --upload
 ```
 

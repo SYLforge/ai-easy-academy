@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from ai_academy.media_assets import prepare_media_assets
 from ai_academy.models import RenderedVideoResult, UploadResult
 from ai_academy.renderer import render_lesson_videos
 from ai_academy.script_generator import generate_lesson_scripts
+from ai_academy.webhook_uploader import upload_via_webhook
 from ai_academy.youtube_client import upload_video
 
 
@@ -44,6 +46,7 @@ def run_pipeline(
     mock: bool = False,
     force: bool = False,
     from_script_path: Path | None = None,
+    upload_mode: str | None = None,
 ) -> PipelineSummary:
     """Execute full automated lesson pipeline: curriculum -> scripts -> media -> render -> site/docs -> YouTube."""
     ai_client = build_ai_client(config, mock=mock)
@@ -96,6 +99,11 @@ def run_pipeline(
     target_privacy = (privacy or config.youtube.default_privacy).lower()
 
     if upload:
+        mode = (upload_mode or config.youtube.upload_mode or "auto").lower()
+        use_webhook = mode == "webhook" or (
+            mode == "auto" and bool(os.getenv("YOUTUBE_WEBHOOK_URL", "").strip())
+        )
+
         if want_long and "longform" in rendered:
             if lesson.longform_video_id and not force:
                 uploads["longform"] = UploadResult(
@@ -105,22 +113,38 @@ def run_pipeline(
                     privacy_status=target_privacy,
                 )
             else:
-                res_lf = upload_video(
-                    config,
-                    video_path=Path(rendered["longform"].video_path),
-                    title=longform_script.youtube_title,
-                    description=longform_script.youtube_description,
-                    tags=longform_script.tags,
-                    privacy=target_privacy,
-                    format_name="longform",
-                    thumbnail_path=(
-                        Path(rendered["longform"].thumbnail_path)
-                        if rendered["longform"].thumbnail_path
-                        else None
-                    ),
-                    srt_path=Path(rendered["longform"].srt_path),
-                    playlist_title=config.youtube.longform_playlist_title,
+                thumb_p = (
+                    Path(rendered["longform"].thumbnail_path)
+                    if rendered["longform"].thumbnail_path
+                    else None
                 )
+                srt_p = Path(rendered["longform"].srt_path)
+                if use_webhook:
+                    res_lf = upload_via_webhook(
+                        config,
+                        lesson_id=lesson.lesson_id,
+                        format_name="longform",
+                        video_path=Path(rendered["longform"].video_path),
+                        title=longform_script.youtube_title,
+                        description=longform_script.youtube_description,
+                        tags=longform_script.tags,
+                        privacy=target_privacy,
+                        thumbnail_path=thumb_p,
+                        srt_path=srt_p,
+                    )
+                else:
+                    res_lf = upload_video(
+                        config,
+                        video_path=Path(rendered["longform"].video_path),
+                        title=longform_script.youtube_title,
+                        description=longform_script.youtube_description,
+                        tags=longform_script.tags,
+                        privacy=target_privacy,
+                        format_name="longform",
+                        thumbnail_path=thumb_p,
+                        srt_path=srt_p,
+                        playlist_title=config.youtube.longform_playlist_title,
+                    )
                 uploads["longform"] = res_lf
                 lesson.longform_video_id = res_lf.video_id
 
@@ -136,17 +160,31 @@ def run_pipeline(
                 desc = shorts_script.youtube_description
                 if "longform" in uploads:
                     desc = f"📺 풀버전 강의 보기: {uploads['longform'].url}\n\n{desc}"
-                res_sh = upload_video(
-                    config,
-                    video_path=Path(rendered["shorts"].video_path),
-                    title=shorts_script.youtube_title,
-                    description=desc,
-                    tags=shorts_script.tags,
-                    privacy=target_privacy,
-                    format_name="shorts",
-                    srt_path=Path(rendered["shorts"].srt_path),
-                    playlist_title=config.youtube.shorts_playlist_title,
-                )
+                srt_p_s = Path(rendered["shorts"].srt_path)
+                if use_webhook:
+                    res_sh = upload_via_webhook(
+                        config,
+                        lesson_id=lesson.lesson_id,
+                        format_name="shorts",
+                        video_path=Path(rendered["shorts"].video_path),
+                        title=shorts_script.youtube_title,
+                        description=desc,
+                        tags=shorts_script.tags,
+                        privacy=target_privacy,
+                        srt_path=srt_p_s,
+                    )
+                else:
+                    res_sh = upload_video(
+                        config,
+                        video_path=Path(rendered["shorts"].video_path),
+                        title=shorts_script.youtube_title,
+                        description=desc,
+                        tags=shorts_script.tags,
+                        privacy=target_privacy,
+                        format_name="shorts",
+                        srt_path=srt_p_s,
+                        playlist_title=config.youtube.shorts_playlist_title,
+                    )
                 uploads["shorts"] = res_sh
                 lesson.shorts_video_id = res_sh.video_id
 

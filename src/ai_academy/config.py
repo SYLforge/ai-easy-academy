@@ -61,6 +61,7 @@ class VideoConfig(BaseModel):
 
 class YouTubeConfig(BaseModel):
     default_privacy: str = "private"
+    upload_mode: str = "auto"
     category_id: str = "27"
     default_language: str = "ko"
     made_for_kids: bool = False

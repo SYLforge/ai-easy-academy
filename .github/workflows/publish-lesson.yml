@@ -70,21 +70,25 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_WEBHOOK_URL: ${{ secrets.YOUTUBE_WEBHOOK_URL }}
         run: |
           if [ "${{ inputs.mock_mode }}" != "true" ] && [ -z "$GEMINI_API_KEY" ]; then
-            echo "::error::GEMINI_API_KEY 시크릿이 등록되어 있지 않습니다. SETUP.md를 참고해 `uv run academy setup-github`를 실행하세요."
+            echo "::error::GEMINI_API_KEY 시크릿이 등록되어 있지 않습니다. SETUP.md를 참고해 `uv run academy setup-ui` 또는 `uv run academy setup-github`를 실행하세요."
             exit 1
           fi
-          if [ "${{ inputs.upload }}" = "true" ] && [ "${{ inputs.mock_mode }}" != "true" ] && [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
-            echo "::warning::YOUTUBE_REFRESH_TOKEN이 없어 이번 실행은 업로드 없이 렌더링만 진행합니다."
+          if [ "${{ inputs.upload }}" = "true" ] && [ "${{ inputs.mock_mode }}" != "true" ] && [ -z "$YOUTUBE_WEBHOOK_URL" ] && [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "::warning::YOUTUBE_WEBHOOK_URL 또는 YOUTUBE_REFRESH_TOKEN이 없어 이번 실행은 업로드 없이 렌더링만 진행합니다."
           fi
 
       - name: Run automated lesson pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_WEBHOOK_URL: ${{ secrets.YOUTUBE_WEBHOOK_URL }}
+          YOUTUBE_WEBHOOK_SECRET: ${{ secrets.YOUTUBE_WEBHOOK_SECRET }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ARGS="--format ${{ inputs.format || 'both' }} --privacy ${{ inputs.privacy || 'private' }}"
           if [ -n "${{ inputs.lesson_id }}" ]; then
@@ -92,7 +96,7 @@ jobs:
           fi
           if [ "${{ inputs.mock_mode }}" = "true" ]; then
             ARGS="$ARGS --mock --no-upload"
-          elif [ "${{ inputs.upload }}" = "false" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+          elif [ "${{ inputs.upload }}" = "false" ] || { [ -z "$YOUTUBE_WEBHOOK_URL" ] && [ -z "$YOUTUBE_REFRESH_TOKEN" ]; }; then
             ARGS="$ARGS --no-upload"
           else
             ARGS="$ARGS --upload"

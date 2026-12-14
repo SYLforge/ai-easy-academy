@@ -7,26 +7,40 @@
   <link rel="stylesheet" href="{{ root_prefix }}assets/classroom.css" />
 </head>
 <body data-page-id="{{ page_id }}">
+  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+  <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+
   <header class="topbar">
     <a class="brand" href="{{ root_prefix }}index.html">🤖 {{ channel_name }}</a>
-    <nav class="nav-links">
+    <nav class="nav-links" aria-label="주 메뉴">
       <a class="nav-pill {% if active_nav == 'home' %}active{% endif %}" href="{{ root_prefix }}index.html">📚 전체 강의</a>
-      <a class="nav-pill {% if active_nav == 'demo' %}active{% endif %}" href="{{ root_prefix }}demo/index.html">🎓 1강 따라하기 체험</a>
-      <a class="nav-pill {% if active_nav == 'setup' %}active{% endif %}" href="{{ root_prefix }}setup/index.html">🛠️ 1일 셋업 가이드</a>
-      <a class="nav-pill {% if active_nav == 'trends' %}active{% endif %}" href="{{ root_prefix }}trends/index.html">🚀 2026 트렌드·14개 채널</a>
+      <a class="nav-pill {% if active_nav == 'demo' %}active{% endif %}" href="{{ root_prefix }}demo/index.html">🎓 1강 체험</a>
+      <a class="nav-pill {% if active_nav == 'setup' %}active{% endif %}" href="{{ root_prefix }}setup/index.html">🛠️ 1일 셋업</a>
+      <a class="nav-pill {% if active_nav == 'trends' %}active{% endif %}" href="{{ root_prefix }}trends/index.html">🚀 2026 트렌드</a>
       <a class="nav-pill" href="https://github.com/{{ github_repo }}" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
-    <div class="a11y-tools">
-      <button type="button" class="btn btn-outline" id="btn-font-size">가+ 글씨 크게</button>
-      <button type="button" class="btn btn-outline" id="btn-contrast">🌓 고대비</button>
+    <div class="a11y-tools" role="region" aria-label="접근성 도구">
+      <button type="button" class="btn btn-sm btn-outline" id="btn-tts-toggle" aria-pressed="false">🔊 읽어주기</button>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-tts-speed">🐢 천천히</button>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-focus-mode" aria-pressed="false">🎯 한 단계씩 보기</button>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-font-size">가+ 글씨 크기</button>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-contrast" aria-pressed="false">🌓 고대비</button>
     </div>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container">
+    <div class="shortcut-bar" aria-label="키보드 원터치 단축키 안내">
+      <span>⌨️ <strong>키보드 단축키:</strong></span>
+      <span><span class="kbd">Space</span> 타이머 시작/정지</span>
+      <span><span class="kbd">R</span> 현재 단계 음성 듣기</span>
+      <span><span class="kbd">N</span> 현재 단계 완료</span>
+      <span><span class="kbd">C</span> 프롬프트 복사</span>
+      <span><span class="kbd">F</span> 한 단계씩 집중 보기</span>
+    </div>
     {% block content %}{% endblock %}
   </main>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status"></div>
   <script src="{{ root_prefix }}assets/classroom.js"></script>
 </body>
 </html>

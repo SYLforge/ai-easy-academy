@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import subprocess
@@ -18,6 +17,7 @@ from ai_academy.curriculum import expand_curriculum_once, iter_lessons, load_roa
 from ai_academy.gemini_client import build_ai_client
 from ai_academy.pipeline import run_pipeline
 from ai_academy.renderer import get_ffmpeg_path
+from ai_academy.setup_server import run_setup_server, sync_secrets_to_github, upsert_env_vars
 from ai_academy.site_builder import build_site
 from ai_academy.youtube_client import has_youtube_credentials, run_oauth_setup
 
@@ -76,13 +76,19 @@ def doctor() -> None:
         "gemini-3.8-flash / 3.1-flash-image / 3.8-flash-tts",
     )
 
-    # YouTube OAuth
-    yt_ok = has_youtube_credentials(config)
-    table.add_row(
-        "YouTube OAuth",
-        "[green]READY[/green]" if yt_ok else "[yellow]PENDING (setup-youtube 필요)[/yellow]",
-        str(config.secrets_dir / "youtube_token.json"),
-    )
+    # YouTube Auto-Upload
+    wh_url = os.getenv("YOUTUBE_WEBHOOK_URL", "").strip()
+    yt_oauth_ok = has_youtube_credentials(config)
+    if wh_url:
+        yt_status = "[green]READY (Webhook)[/green]"
+        yt_detail = "Make.com / Zapier Webhook 연결됨"
+    elif yt_oauth_ok:
+        yt_status = "[green]READY (OAuth)[/green]"
+        yt_detail = str(config.secrets_dir / "youtube_token.json")
+    else:
+        yt_status = "[yellow]PENDING (setup-ui / setup-youtube 필요)[/yellow]"
+        yt_detail = "Webhook 또는 OAuth 미설정"
+    table.add_row("YouTube 자동 업로드", yt_status, yt_detail)
 
     # GitHub CLI
     gh_bin = shutil.which("gh")
@@ -169,6 +175,7 @@ def run(
         Path | None,
         typer.Option("--from-script", help="ChatGPT Plus 웹에서 만든 JSON 대본 파일 불러오기"),
     ] = None,
+    upload_mode: str | None = typer.Option(None, "--upload-mode", help="auto | webhook | oauth"),
 ) -> None:
     """전체 자동화 파이프라인(대본→이미지/TTS→영상→웹교실→유튜브)을 실행합니다."""
     config = load_config()
@@ -181,6 +188,7 @@ def run(
         mock=mock,
         force=force,
         from_script_path=from_script,
+        upload_mode=upload_mode,
     )
     console.print(f"\n[bold green]✅ 완료: {summary.lesson_id} - {summary.lesson_title}[/bold green]")
     for fmt, res in summary.rendered.items():
@@ -211,6 +219,48 @@ def setup_youtube(
     console.print(f"[green]YouTube OAuth 인증 완료![/green] 저장 경로: {info['token_path']}")
 
 
+@app.command("setup-ui")
+def setup_ui(
+    port: int = typer.Option(8765, "--port", help="로컬 설정 UI 포트"),
+    no_browser: bool = typer.Option(False, "--no-browser", help="브라우저 자동 열기 끄기"),
+) -> None:
+    """초보자·장애인 친화형 브라우저 자동 설정 마법사(127.0.0.1)를 엽니다."""
+    config = load_config()
+    run_setup_server(config, port=port, open_browser=not no_browser)
+
+
+@app.command()
+def setup() -> None:
+    """터미널 대화형 마법사로 .env 키 저장 및 GitHub Secrets 등록을 1번에 끝냅니다."""
+    config = load_config()
+    console.print("[bold cyan]모두의 AI 교실 1분 원클릭 설정 마법사[/bold cyan]")
+    updates: dict[str, str] = {}
+
+    cur_gemini = os.getenv("GEMINI_API_KEY", "")
+    g_prompt = "1) Gemini API 키 (https://aistudio.google.com/apikey)" + (
+        " [현재 설정됨, 유지하려면 Enter]" if cur_gemini else ""
+    )
+    g_val = typer.prompt(g_prompt, default="", show_default=False, hide_input=True).strip()
+    if g_val:
+        updates["GEMINI_API_KEY"] = g_val
+
+    cur_wh = os.getenv("YOUTUBE_WEBHOOK_URL", "")
+    wh_prompt = "2) Make.com/Zapier Webhook 주소 (선택, 건너뛰려면 Enter)" + (
+        " [현재 설정됨, 유지하려면 Enter]" if cur_wh else ""
+    )
+    wh_val = typer.prompt(wh_prompt, default="", show_default=False).strip()
+    if wh_val:
+        updates["YOUTUBE_WEBHOOK_URL"] = wh_val
+
+    if updates:
+        upsert_env_vars(config.root_dir / ".env", updates)
+        console.print("[green]✅ .env 파일에 안전하게 저장했습니다.[/green]")
+
+    if typer.confirm("3) 지금 바로 GitHub Actions Secrets에도 자동 등록할까요?", default=True):
+        pushed = sync_secrets_to_github(config)
+        console.print(f"[green]✅ GitHub Secrets 등록 완료:[/green] {', '.join(pushed)}")
+
+
 @app.command("setup-github")
 def setup_github(
     repo: str | None = typer.Option(None, "--repo", help="대상 GitHub 저장소 (예: SYLforge/ai-easy-academy)"),
@@ -218,42 +268,9 @@ def setup_github(
     """로컬 .env 및 youtube_token.json의 시크릿을 GitHub Actions Secrets에 자동 등록합니다."""
     config = load_config()
     target_repo = repo or config.channel.github_repo
-    secrets_map: dict[str, str] = {}
-
-    g_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    if g_key:
-        secrets_map["GEMINI_API_KEY"] = g_key
-
-    token_path = config.secrets_dir / "youtube_token.json"
-    if token_path.exists():
-        data = json.loads(token_path.read_text(encoding="utf-8"))
-        for env_name, json_key in [
-            ("YOUTUBE_CLIENT_ID", "client_id"),
-            ("YOUTUBE_CLIENT_SECRET", "client_secret"),
-            ("YOUTUBE_REFRESH_TOKEN", "refresh_token"),
-        ]:
-            val = data.get(json_key) or os.getenv(env_name)
-            if val:
-                secrets_map[env_name] = val
-    else:
-        for env_name in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"):
-            val = os.getenv(env_name)
-            if val:
-                secrets_map[env_name] = val
-
-    if not secrets_map:
-        raise typer.BadParameter(
-            "등록할 시크릿이 없습니다. `.env`에 GEMINI_API_KEY를 넣거나 `academy setup-youtube`를 먼저 실행하세요."
-        )
-
-    for key, val in secrets_map.items():
-        proc = subprocess.run(
-            ["gh", "secret", "set", key, "--repo", target_repo],
-            input=val,
-            text=True,
-            capture_output=True,
-        )
-        if proc.returncode != 0:
-            console.print(f"[red]실패 ({key}):[/red] {proc.stderr.strip()}")
-            raise typer.Exit(1)
+    try:
+        pushed = sync_secrets_to_github(config, repo=target_repo)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    for key in pushed:
         console.print(f"[green]등록 완료:[/green] {key} -> {target_repo}")

@@ -35,6 +35,7 @@ video:
 
 youtube:
   default_privacy: "private"
+  upload_mode: "auto"
   category_id: "27"
   default_language: "ko"
   made_for_kids: false

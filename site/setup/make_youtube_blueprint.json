@@ -1,0 +1,91 @@
+{
+  "name": "모두의 AI 교실 — YouTube 완전자동 업로드 (Webhook → YouTube)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "expect": [
+          { "name": "lesson_id", "type": "text" },
+          { "name": "format_name", "type": "text" },
+          { "name": "title", "type": "text" },
+          { "name": "description", "type": "text" },
+          { "name": "tags", "type": "array" },
+          { "name": "privacy_status", "type": "text" },
+          { "name": "category_id", "type": "text" },
+          { "name": "video_url", "type": "text" },
+          { "name": "thumbnail_url", "type": "text" },
+          { "name": "classroom_url", "type": "text" }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionGetFile",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "{{1.video_url}}",
+        "serializeUrl": false,
+        "method": "get",
+        "headers": [],
+        "qs": []
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "youtube:uploadVideo",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "title": "{{1.title}}",
+        "description": "{{1.description}}",
+        "categoryId": "{{1.category_id}}",
+        "privacyStatus": "{{1.privacy_status}}",
+        "tags": "{{1.tags}}",
+        "data": "{{2.data}}",
+        "fileName": "{{1.lesson_id}}_{{1.format_name}}.mp4",
+        "selfDeclaredMadeForKids": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "Asia/Seoul"
+  }
+}

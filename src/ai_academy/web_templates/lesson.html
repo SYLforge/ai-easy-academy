@@ -9,7 +9,7 @@
         <span class="badge badge-emerald">{{ lesson.difficulty }}</span>
       </div>
       <h1>{{ lesson.title }}</h1>
-      <p style="color: var(--muted); font-weight: 700;">{{ track.title }} · 참고 트렌드: {{ lesson.inspired_by or '2026 표준' }}</p>
+      <p style="color: var(--muted); font-weight: 800;">{{ track.title }} · 참고 트렌드: {{ lesson.inspired_by or '2026 표준' }}</p>
 
       {% if lesson.longform_video_id %}
         <div class="video-frame">
@@ -18,7 +18,7 @@
       {% else %}
         <div class="prompt-card" style="background: var(--primary-soft); border-color: var(--primary);">
           <strong>🎬 따라하기 실습실 미리보기 모드</strong>
-          <div style="margin-top: 6px;">유튜브 영상이 업로드되면 이 자리에 바로 재생 화면이 나타납니다. 지금도 아래 버튼과 오른쪽 타이머로 바로 연습하실 수 있어요!</div>
+          <div style="margin-top: 6px;">유튜브 영상이 업로드되면 이 자리에 바로 재생 화면이 나타납니다. 지금도 아래 버튼과 오른쪽 타이머·음성 안내로 바로 연습하실 수 있어요!</div>
         </div>
       {% endif %}
 
@@ -26,6 +26,7 @@
         <a class="btn btn-primary" href="{{ script.primary_tool_url }}" target="_blank" rel="noopener">🌐 {{ script.primary_tool_name }} 사이트 바로 열기 ↗</a>
         <a class="btn btn-emerald" href="prompts.txt" download="{{ lesson.lesson_id }}_prompts.txt">⬇ 프롬프트 모음(.txt) 다운로드</a>
         <a class="btn btn-outline" href="guide.md" download="{{ lesson.lesson_id }}_guide.md">⬇ 요약 가이드(.md) 다운로드</a>
+        <button type="button" class="btn btn-outline" data-speak-text="{{ lesson.title }}. {{ script.summary_markdown }}">🔊 핵심 요약 듣기</button>
       </div>
     </section>
 
@@ -38,10 +39,13 @@
               <strong style="font-size:1.1em;">{{ cp.title }}</strong>
               <div style="color:var(--muted); font-size:0.9em;">{{ cp.description }}</div>
             </div>
-            <a class="btn btn-outline" href="{{ cp.tool_url }}" target="_blank" rel="noopener">{{ cp.tool_name }} 열기 ↗</a>
+            <a class="btn btn-sm btn-outline" href="{{ cp.tool_url }}" target="_blank" rel="noopener">{{ cp.tool_name }} 열기 ↗</a>
           </div>
           <pre class="prompt-pre" id="prompt-{{ loop.index }}">{{ cp.prompt_text }}</pre>
-          <button type="button" class="btn btn-primary" data-copy-target="prompt-{{ loop.index }}">📋 프롬프트 통째로 복사하기</button>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" data-copy-target="prompt-{{ loop.index }}">📋 프롬프트 통째로 복사하기</button>
+            <button type="button" class="btn btn-outline" data-speak-target="prompt-{{ loop.index }}">🔊 프롬프트 듣기</button>
+          </div>
         </div>
       {% endfor %}
     </section>
@@ -87,9 +91,9 @@
     {% endif %}
   </div>
 
-  <aside class="sidebar-sticky">
+  <aside class="sidebar-sticky" aria-label="단계별 체크리스트와 스톱워치">
     <div class="timer-box">
-      <div style="font-weight:800; opacity:0.9;">⏱️ 실시간 따라하기 스톱워치</div>
+      <div style="font-weight:900; opacity:0.95;">⏱️ 실시간 따라하기 스톱워치</div>
       <div class="timer-display" id="timer-display">00:00</div>
       <div class="timer-controls">
         <button type="button" class="timer-btn primary" id="timer-start">▶ 측정 시작</button>
@@ -97,7 +101,7 @@
         <button type="button" class="timer-btn" id="timer-reset">↺ 초기화</button>
       </div>
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-      <div id="progress-label" style="margin-top:8px; font-weight:800;">0 / {{ script.follow_along_steps|length }} 단계 완료</div>
+      <div id="progress-label" style="margin-top:8px; font-weight:900;">0 / {{ script.follow_along_steps|length }} 단계 완료</div>
     </div>
 
     <div class="card" style="padding:18px;">
@@ -105,23 +109,29 @@
       {% for st in script.follow_along_steps %}
         <div class="step-card" data-step="s{{ st.step_number }}">
           <div class="step-header">
-            <input type="checkbox" class="step-checkbox" aria-label="{{ st.title }}" />
+            <input type="checkbox" class="step-checkbox" aria-label="{{ st.step_number }}단계 {{ st.title }}" />
             <div style="flex:1;">
               <div class="step-title">{{ st.step_number }}단계. {{ st.title }}</div>
               <div class="step-meta">
                 예상 {{ (st.est_seconds // 60) if st.est_seconds >= 60 else st.est_seconds }}{{ '분' if st.est_seconds >= 60 else '초' }}
                 <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
               </div>
-              <div class="step-desc">{{ st.instruction }}</div>
-              {% if st.action_url %}
-                <div style="margin-top:10px;">
-                  <a class="btn btn-outline" href="{{ st.action_url }}" target="_blank" rel="noopener">{{ st.action_label or '사이트 열기 ↗' }}</a>
-                </div>
-              {% endif %}
+              <div class="step-desc" id="step-desc-{{ st.step_number }}">{{ st.instruction }}</div>
+              <div class="action-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-sm btn-outline" data-speak-text="{{ st.step_number }}단계 {{ st.title }}. {{ st.instruction }}">🔊 듣기</button>
+                {% if st.action_url %}
+                  <a class="btn btn-sm btn-outline" href="{{ st.action_url }}" target="_blank" rel="noopener">{{ st.action_label or '사이트 열기 ↗' }}</a>
+                {% endif %}
+              </div>
             </div>
           </div>
         </div>
       {% endfor %}
+
+      <div class="focus-nav" aria-label="집중 모드 단계 이동">
+        <button type="button" class="btn btn-outline" id="focus-prev">◀ 이전 단계</button>
+        <button type="button" class="btn btn-emerald" id="focus-next">✅ 완료하고 다음 단계 ▶</button>
+      </div>
 
       <div id="celebration-box" class="celebration">
         <strong style="font-size:1.15em;">🏆 오늘 강의 따라하기 완주!</strong>
