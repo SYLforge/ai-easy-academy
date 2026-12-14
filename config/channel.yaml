@@ -1,0 +1,43 @@
+channel:
+  name: "모두의 AI 교실"
+  tagline: "초등학생부터 어르신까지 따라하며 시간 재는 2026 AI 교실"
+  mascot_name: "알리"
+  github_repo: "SYLforge/ai-easy-academy"
+  docs_base_url: "https://github.com/SYLforge/ai-easy-academy/blob/main"
+  pages_base_url: "https://sylforge.github.io/ai-easy-academy"
+  practice_focus: "ChatGPT Plus ($20/월) + 무료 2026 AI 웹 툴"
+
+audience:
+  target: "초등학생(8~13세)과 디지털이 낯선 어르신(60~80세)"
+  tone: "친절하고 다정한 초등학교 선생님 말투(해요체)"
+  max_subtitle_chars_longform: 38
+  max_subtitle_chars_shorts: 26
+
+gemini:
+  text_model: "gemini-3.8-flash"
+  image_model: "gemini-3.1-flash-image"
+  tts_model: "gemini-3.8-flash-tts"
+  tts_voice: "Kore"
+  tts_style: "warm, friendly, cheerful Korean elementary teacher speaking clearly at a gentle, unhurried pace for children and senior learners"
+  mascot_style_prompt: "Warm storybook flat vector illustration style, featuring a friendly round pastel-blue AI helper robot named Alli wearing round gold glasses with a warm gentle smile, clean soft warm-cream background, crisp shapes, high visual clarity suitable for children and senior learners, strictly NO text, NO letters, NO numbers, NO watermarks anywhere inside the image"
+
+curriculum:
+  min_pending_lessons: 3
+  expand_batch_size: 6
+
+video:
+  fps: 24
+  longform_size: [1920, 1080]
+  shorts_size: [1080, 1920]
+  thumbnail_size: [1280, 720]
+  bgm_volume: 0.07
+  beat_padding_sec: 0.35
+
+youtube:
+  default_privacy: "private"
+  category_id: "27"
+  default_language: "ko"
+  made_for_kids: false
+  longform_playlist_title: "모두의 AI 교실 - 왕초보부터 따라하기"
+  shorts_playlist_title: "1분 AI 꿀팁 쇼츠"
+  schedule_hour_kst: 9

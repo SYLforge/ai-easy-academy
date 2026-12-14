@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    {{ base_css | safe }}
+
+    body {
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 88% 12%, #E0E7FF 0%, #FFFDF7 48%, #FEF9C3 100%);
+      padding: 40px 64px 36px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .channel-pill {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      padding: 12px 26px;
+      border-radius: 999px;
+      letter-spacing: -0.02em;
+    }
+
+    .lesson-pill {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      padding: 12px 26px;
+      border-radius: 999px;
+    }
+
+    .track-label {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .progress-bar {
+      width: 280px;
+      height: 18px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: {{ progress_pct }}%;
+      background: linear-gradient(90deg, #2563EB, #10B981);
+      border-radius: 999px;
+    }
+
+    .progress-text {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.42fr 0.78fr;
+      gap: 36px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .stage.full-width {
+      grid-template-columns: 1fr;
+    }
+
+    .main-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--border);
+      border-radius: 36px;
+      padding: 44px 48px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .art-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid var(--border);
+      border-radius: 36px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .art-card img {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      border-radius: 24px;
+      border: 2px solid #E2E8F0;
+    }
+
+    .mascot-tag {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 8px 20px;
+      border-radius: 999px;
+    }
+
+    .heading {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.24;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .heading.hero {
+      font-size: 66px;
+    }
+
+    .subheading {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--primary);
+    }
+
+    .bullet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .bullet-item {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-left: 10px solid var(--primary);
+      border-radius: 22px;
+      padding: 22px 28px;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.42;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .glossary-card {
+      background: #FFFBEB;
+      border: 3px solid #FCD34D;
+      border-radius: 24px;
+      padding: 22px 24px;
+    }
+
+    .glossary-term {
+      font-size: 30px;
+      font-weight: 900;
+      color: #B45309;
+      margin-bottom: 8px;
+    }
+
+    .glossary-meaning {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .glossary-analogy {
+      font-size: 23px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step-card {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      background: var(--surface-soft);
+      border: 3px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 28px;
+      transition: all 0.2s ease;
+    }
+
+    .step-card.active {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.22);
+      transform: translateX(6px);
+    }
+
+    .step-num {
+      min-width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 34px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-card.active .step-num {
+      background: #D97706;
+    }
+
+    .step-text {
+      font-size: 33px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .compare-card {
+      border-radius: 28px;
+      padding: 28px 30px;
+      border: 4px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .compare-card.bad {
+      background: var(--coral-soft);
+      border-color: #FCA5A5;
+    }
+
+    .compare-card.good {
+      background: var(--emerald-soft);
+      border-color: #6EE7B7;
+    }
+
+    .compare-card.active.bad {
+      border-color: var(--coral);
+      box-shadow: 0 14px 32px rgba(220, 38, 38, 0.18);
+    }
+
+    .compare-card.active.good {
+      border-color: var(--emerald);
+      box-shadow: 0 14px 32px rgba(5, 150, 105, 0.2);
+    }
+
+    .compare-badge {
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .compare-card.bad .compare-badge { color: var(--coral); }
+    .compare-card.good .compare-badge { color: var(--emerald); }
+
+    .compare-prompt {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.45;
+      border: 2px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .compare-note {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .prompt-box {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 28px;
+      padding: 34px 38px;
+      border: 4px solid #3B82F6;
+      font-size: 31px;
+      font-weight: 700;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .prompt-tag {
+      display: inline-block;
+      background: #F59E0B;
+      color: #111827;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .chat-window {
+      background: #F8FAFC;
+      border: 3px solid #CBD5E1;
+      border-radius: 28px;
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chat-user {
+      align-self: flex-end;
+      background: #2563EB;
+      color: #FFFFFF;
+      padding: 20px 26px;
+      border-radius: 24px 24px 6px 24px;
+      font-size: 27px;
+      font-weight: 700;
+      max-width: 88%;
+      line-height: 1.42;
+    }
+
+    .chat-ai {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 2px solid #CBD5E1;
+      padding: 22px 28px;
+      border-radius: 24px 24px 24px 6px;
+      font-size: 28px;
+      font-weight: 700;
+      max-width: 94%;
+      line-height: 1.48;
+      white-space: pre-wrap;
+    }
+
+    .outro-url-box {
+      background: var(--primary-soft);
+      border: 3px dashed var(--primary);
+      border-radius: 24px;
+      padding: 20px 28px;
+      font-size: 29px;
+      font-weight: 900;
+      color: #1E40AF;
+    }
+
+    .subtitle-wrap {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .subtitle-pill {
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      font-size: 46px;
+      font-weight: 800;
+      padding: 20px 44px;
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      text-align: center;
+      line-height: 1.32;
+      max-width: 1720px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand-group">
+      <div class="channel-pill">{{ channel_name }}</div>
+      <div class="lesson-pill">{{ lesson_id }}</div>
+      <div class="track-label">{{ track_title }}</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <div class="progress-text">{{ scene_index }} / {{ total_scenes }}</div>
+    </div>
+  </div>
+
+  <div class="stage {% if not image_uri %}full-width{% endif %}">
+    <div class="main-card">
+      {% if scene.layout == 'title' %}
+        <div class="heading hero">{{ scene.heading }}</div>
+        {% if scene.subheading %}
+          <div class="subheading">{{ scene.subheading }}</div>
+        {% endif %}
+        <div class="bullet-list">
+          <div class="bullet-item">📌 실습 사이트: {{ primary_tool_url }}</div>
+          <div class="bullet-item">⏱️ 예상 따라하기 시간: 약 {{ estimated_total_minutes }}분 (스톱워치 측정)</div>
+        </div>
+      {% elif scene.layout == 'concept' %}
+        <div class="heading">{{ scene.heading }}</div>
+        {% if scene.bullets %}
+          <div class="bullet-list">
+            {% for b in scene.bullets %}
+              <div class="bullet-item">💡 {{ b }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% if scene.glossary %}
+          <div class="glossary-grid">
+            {% for g in scene.glossary[:2] %}
+              <div class="glossary-card">
+                <div class="glossary-term">📖 {{ g.term }}</div>
+                <div class="glossary-meaning">{{ g.easy_meaning }}</div>
+                <div class="glossary-analogy">비유: {{ g.analogy }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% elif scene.layout in ['steps', 'homework'] %}
+        <div class="heading">{{ scene.heading }}</div>
+        <div class="steps-list">
+          {% for st in scene.steps %}
+            <div class="step-card {% if beat.highlight_index == loop.index0 %}active{% endif %}">
+              <div class="step-num">{{ loop.index }}</div>
+              <div class="step-text">{{ st }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% elif scene.layout == 'comparison' and scene.comparison %}
+        <div class="heading">{{ scene.heading }}</div>
+        <div class="compare-grid">
+          <div class="compare-card bad {% if beat.highlight_index == 0 %}active{% endif %}">
+            <div class="compare-badge">❌ 아쉬운 질문</div>
+            <div class="compare-prompt">{{ scene.comparison.bad_prompt }}</div>
+            <div class="compare-note">{{ scene.comparison.bad_result_note }}</div>
+          </div>
+          <div class="compare-card good {% if beat.highlight_index == 1 %}active{% endif %}">
+            <div class="compare-badge">✅ 맥락 있는 좋은 질문</div>
+            <div class="compare-prompt">{{ scene.comparison.good_prompt }}</div>
+            <div class="compare-note">{{ scene.comparison.good_result_note }}</div>
+          </div>
+        </div>
+      {% elif scene.layout == 'prompt_box' %}
+        <div class="heading">{{ scene.heading }}</div>
+        <div>
+          <div class="prompt-tag">📋 그대로 복사해서 ChatGPT에 붙여넣으세요!</div>
+          <div class="prompt-box">{{ scene.prompt_example }}</div>
+        </div>
+      {% elif scene.layout == 'chatgpt_demo' %}
+        <div class="heading">{{ scene.heading }}</div>
+        <div class="chat-window">
+          <div class="chat-user">🙋 {{ scene.prompt_example }}</div>
+          <div class="chat-ai"><strong>🤖 ChatGPT Plus 답변</strong>
+{{ scene.ai_reply_preview }}</div>
+        </div>
+      {% else %}
+        <div class="heading">{{ scene.heading }}</div>
+        {% if scene.subheading %}
+          <div class="subheading">{{ scene.subheading }}</div>
+        {% endif %}
+        {% if scene.bullets %}
+          <div class="bullet-list">
+            {% for b in scene.bullets %}
+              <div class="bullet-item">✅ {{ b }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="outro-url-box">🌐 웹 교실 (복붙·타이머·다운로드): {{ classroom_url }}</div>
+      {% endif %}
+    </div>
+
+    {% if image_uri %}
+      <div class="art-card">
+        <img src="{{ image_uri }}" alt="AI 마스코트 알리" />
+        <div class="mascot-tag">🤖 AI 도우미 {{ mascot_name }}와 함께!</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="subtitle-wrap">
+    <div class="subtitle-pill">{{ beat.subtitle }}</div>
+  </div>
+</body>
+</html>

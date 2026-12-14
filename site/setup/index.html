@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1일 셋업 가이드 | 모두의 AI 교실</title>
+  <link rel="stylesheet" href="../assets/classroom.css" />
+</head>
+<body data-page-id="operator_setup">
+  <header class="topbar">
+    <a class="brand" href="../index.html">🤖 모두의 AI 교실</a>
+    <nav class="nav-links">
+      <a class="nav-pill " href="../index.html">📚 전체 강의</a>
+      <a class="nav-pill " href="../demo/index.html">🎓 1강 따라하기 체험</a>
+      <a class="nav-pill active" href="../setup/index.html">🛠️ 1일 셋업 가이드</a>
+      <a class="nav-pill " href="../trends/index.html">🚀 2026 트렌드·14개 채널</a>
+      <a class="nav-pill" href="https://github.com/SYLforge/ai-easy-academy" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <div class="a11y-tools">
+      <button type="button" class="btn btn-outline" id="btn-font-size">가+ 글씨 크게</button>
+      <button type="button" class="btn btn-outline" id="btn-contrast">🌓 고대비</button>
+    </div>
+  </header>
+
+  <main class="container">
+    
+<div class="classroom-grid">
+  <div>
+    <section class="card">
+      <span class="badge">운영자용 1일 완성 가이드</span>
+      <span class="badge badge-amber">⏱️ 총 예상 시간: 약 65분 (직접 클릭·복붙)</span>
+      <h1>🛠️ 하루 만에 끝내는 유튜브 완전자동화 1일 셋업</h1>
+      <p>링크 타고 들어가서 → 다운로드 받고 → 오른쪽 사이드바에서 단계 체크하며 <strong>실제 걸리는 시간</strong>까지 측정해 보세요!</p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="https://github.com/SYLforge/ai-easy-academy/actions" target="_blank" rel="noopener">GitHub Actions 열기 ↗</a>
+        <a class="btn btn-emerald" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini API 키 발급 ↗</a>
+        <a class="btn btn-outline" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube API 설정 ↗</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📋 단계별 복붙 명령어 (클릭 한 번으로 복사)</h2>
+
+      <div class="prompt-card">
+        <strong>Step 1. GitHub 워크플로우 권한 추가 & 코드 푸시 (아직 푸시 안 된 경우)</strong>
+        <pre class="prompt-pre" id="cmd-1">gh auth refresh -s workflow
+git push -u origin main</pre>
+        <button type="button" class="btn btn-primary" data-copy-target="cmd-1">📋 명령어 복사</button>
+      </div>
+
+      <div class="prompt-card">
+        <strong>Step 2. 환경 점검 + YouTube 1회 로그인 + GitHub Secrets 자동 등록</strong>
+        <pre class="prompt-pre" id="cmd-2">uv run academy doctor
+uv run academy setup-youtube
+uv run academy setup-github</pre>
+        <button type="button" class="btn btn-primary" data-copy-target="cmd-2">📋 명령어 복사</button>
+      </div>
+
+      <div class="prompt-card">
+        <strong>Step 3. 1강(L001) 실전 생성 + 안전모드(private) YouTube 업로드</strong>
+        <pre class="prompt-pre" id="cmd-3">uv run academy run --lesson L001 --format both --privacy private --upload</pre>
+        <button type="button" class="btn btn-primary" data-copy-target="cmd-3">📋 명령어 복사</button>
+      </div>
+
+      <div class="prompt-card">
+        <strong>Step 4. (선택) ChatGPT Plus($20) 웹창에서 직접 만든 대본 JSON으로 영상 렌더링</strong>
+        <pre class="prompt-pre" id="cmd-4">uv run academy run --lesson L001 --from-script my_lesson.json --no-upload</pre>
+        <button type="button" class="btn btn-primary" data-copy-target="cmd-4">📋 명령어 복사</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>⚠️ 실패 없는 OAuth 필수 주의사항 2가지</h2>
+      <ul>
+        <li><strong>7일 만료 방지:</strong> Google Cloud Console → OAuth 동의 화면에서 반드시 <strong>[앱 게시 (Publish App)]</strong> 버튼을 눌러 <em>프로덕션</em> 상태로 전환하세요.</li>
+        <li><strong>초기 비공개 안전 모드:</strong> Google의 무료 YouTube API 감사(Audit) 전까지는 비인증 앱이 올린 영상이 자동으로 <code>private</code>로 잠깁니다. 처음에는 <code>--privacy private</code>로 검수 후 스튜디오에서 공개하고, 완전 무인 공개 발행을 원하면 <a href="https://support.google.com/youtube/contact/yt_api_form" target="_blank" rel="noopener">무료 YouTube API 감사 신청 ↗</a>을 진행하세요.</li>
+      </ul>
+    </section>
+  </div>
+
+  <aside class="sidebar-sticky">
+    <div class="timer-box">
+      <div style="font-weight:800;">⏱️ 1일 셋업 타이머</div>
+      <div class="timer-display" id="timer-display">00:00</div>
+      <div class="timer-controls">
+        <button type="button" class="timer-btn primary" id="timer-start">▶ 측정 시작</button>
+        <button type="button" class="timer-btn" id="timer-pause">⏸ 일시정지</button>
+        <button type="button" class="timer-btn" id="timer-reset">↺ 초기화</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div id="progress-label" style="margin-top:8px; font-weight:800;">0 / 7 단계 완료</div>
+    </div>
+
+    <div class="card" style="padding:18px;">
+      <h2>✅ 셋업 체크리스트</h2>
+      
+        <div class="step-card" data-step="setup-1">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="GitHub 워크플로우 권한 추가 및 저장소 푸시" />
+            <div style="flex:1;">
+              <div class="step-title">1단계. GitHub 워크플로우 권한 추가 및 저장소 푸시</div>
+              <div class="step-meta">
+                예상 2분
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">터미널에서 왼쪽 Step 1 명령어(gh auth refresh -s workflow 및 git push)를 복사해 실행합니다.</div>
+              
+                <div style="margin-top:8px;">
+                  <a class="btn btn-outline" href="https://github.com/SYLforge/ai-easy-academy" target="_blank" rel="noopener">GitHub 저장소 열기 ↗</a>
+                </div>
+              
+            </div>
+          </div>
+        </div>
+      
+        <div class="step-card" data-step="setup-2">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="GitHub Pages 켜기 (인터랙티브 교실 배포)" />
+            <div style="flex:1;">
+              <div class="step-title">2단계. GitHub Pages 켜기 (인터랙티브 교실 배포)</div>
+              <div class="step-meta">
+                예상 2분
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">저장소 Settings → Pages → Build and deployment Source를 &#39;GitHub Actions&#39;로 선택합니다.</div>
+              
+                <div style="margin-top:8px;">
+                  <a class="btn btn-outline" href="https://github.com/SYLforge/ai-easy-academy/settings/pages" target="_blank" rel="noopener">Pages 설정 바로가기 ↗</a>
+                </div>
+              
+            </div>
+          </div>
+        </div>
+      
+        <div class="step-card" data-step="setup-3">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="Google Gemini API 키 발급 및 .env 저장" />
+            <div style="flex:1;">
+              <div class="step-title">3단계. Google Gemini API 키 발급 및 .env 저장</div>
+              <div class="step-meta">
+                예상 8분
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">Google AI Studio에서 API 키를 발급받아 .env.example을 복사한 .env 파일의 GEMINI_API_KEY= 뒤에 붙여넣으세요.</div>
+              
+                <div style="margin-top:8px;">
+                  <a class="btn btn-outline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio 키 발급 ↗</a>
+                </div>
+              
+            </div>
+          </div>
+        </div>
+      
+        <div class="step-card" data-step="setup-4">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="Google Cloud 프로젝트 생성 &amp; YouTube Data API v3 사용 설정" />
+            <div style="flex:1;">
+              <div class="step-title">4단계. Google Cloud 프로젝트 생성 &amp; YouTube Data API v3 사용 설정</div>
+              <div class="step-meta">
+                예상 5분
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">새 프로젝트 ai-easy-academy를 만들고 YouTube Data API v3를 &#39;사용(Enable)&#39; 누르세요.</div>
+              
+                <div style="margin-top:8px;">
+                  <a class="btn btn-outline" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube API 켜기 ↗</a>
+                </div>
+              
+            </div>
+          </div>
+        </div>
+      
+        <div class="step-card" data-step="setup-5">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="OAuth 동의 화면 &#39;외부 + 앱 게시(Publish App)&#39; 설정" />
+            <div style="flex:1;">
+              <div class="step-title">5단계. OAuth 동의 화면 &#39;외부 + 앱 게시(Publish App)&#39; 설정</div>
+              <div class="step-meta">
+                예상 7분
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">7일 만료 방지를 위해 동의 화면에서 반드시 [앱 게시]를 누르고, 범위(youtube.upload, youtube)를 추가하세요.</div>
+              
+                <div style="margin-top:8px;">
+                  <a class="btn btn-outline" href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth 동의 화면 ↗</a>
+                </div>
+              
+            </div>
+          </div>
+        </div>
+      
+        <div class="step-card" data-step="setup-6">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="데스크톱 OAuth 클라이언트 JSON 다운로드 &amp; 1회 로그인" />
+            <div style="flex:1;">
+              <div class="step-title">6단계. 데스크톱 OAuth 클라이언트 JSON 다운로드 &amp; 1회 로그인</div>
+              <div class="step-meta">
+                예상 8분
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">OAuth 클라이언트 ID(데스크톱 앱) JSON을 secrets/youtube_client_secret.json에 저장한 뒤 academy setup-youtube를 실행합니다.</div>
+              
+                <div style="margin-top:8px;">
+                  <a class="btn btn-outline" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">인증 정보 다운로드 ↗</a>
+                </div>
+              
+            </div>
+          </div>
+        </div>
+      
+        <div class="step-card" data-step="setup-7">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="GitHub Secrets 자동 등록 &amp; 1강 안전모드 업로드 확인" />
+            <div style="flex:1;">
+              <div class="step-title">7단계. GitHub Secrets 자동 등록 &amp; 1강 안전모드 업로드 확인</div>
+              <div class="step-meta">
+                예상 10분
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">왼쪽 Step 2~3 명령어로 시크릿 등록 후 1강을 private 모드로 업로드해 YouTube Studio에서 확인합니다.</div>
+              
+                <div style="margin-top:8px;">
+                  <a class="btn btn-outline" href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio 확인 ↗</a>
+                </div>
+              
+            </div>
+          </div>
+        </div>
+      
+      <div id="celebration-box" class="celebration">
+        <strong>🎉 완전자동화 셋업 완료!</strong>
+        <p id="celebration-summary" style="margin:6px 0 0;"></p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="../assets/classroom.js"></script>
+</body>
+</html>

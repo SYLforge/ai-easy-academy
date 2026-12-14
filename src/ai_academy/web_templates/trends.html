@@ -1,0 +1,56 @@
+{% extends "base_web.html" %}
+{% block content %}
+<section class="card">
+  <span class="badge">2026년 12월 최신 조사</span>
+  <span class="badge badge-emerald">ChatGPT Plus ($20/월) 최적화</span>
+  <h1>🚀 2026 최신 AI 트렌드 · 14개 핵심 채널 · 투명 프롬프트 원문</h1>
+  <p>비싼 Pro($100~$500) 대신 <strong>ChatGPT Plus ($20/월) + 무료 2026 툴</strong>로 초등학생·어르신도 고퀄리티 결과를 내는 최신 전략과 투명 프롬프트를 통째로 확인·복사하세요.</p>
+</section>
+
+<section class="card">
+  <h2>1. 2026년 ChatGPT Plus ($20/월) vs Pro ($100~$500/월)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>항목</th><th>ChatGPT Plus ($20/월) · 추천</th><th>ChatGPT Pro ($100~$500/월)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>핵심 모델</strong></td><td>GPT-6 / GPT-5.6 계열 (Medium/High 추론, ~256K)</td><td>GPT-6 Pro / Astra (Extra High 추론, 최대 400K)</td></tr>
+        <tr><td><strong>바이브 코딩 / 에이전트</strong></td><td>Codex · Canvas 포함 (5시간 롤링 한도, 개인·교육 충분)</td><td>5시간 제한 완화 + 상시 에이전트(Dots) + API 크레딧</td></tr>
+        <tr><td><strong>영상·이미지·음성</strong></td><td>Images 2.6 + Sora 연동 + 실시간 음성 대화 포함</td><td>무제한·우선 생성</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>2. 국내외 14개 트렌디 AI 채널 벤치마크 (코드깎는노인 외 13선)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>채널명</th><th>핵심 트렌드 무기</th><th>모두의 AI 교실 쉬운 복붙 변환</th></tr></thead>
+      <tbody>
+        {% for ch in channels %}
+          <tr>
+            <td><strong>{{ loop.index }}</strong></td>
+            <td><strong>{{ ch.name }}</strong><br><span style="color:var(--muted); font-size:0.85em;">{{ ch.region }}</span></td>
+            <td>{{ ch.strength }}</td>
+            <td>{{ ch.adaptation }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>3. 100% 투명 공개 파이프라인 프롬프트 (통째로 복사 가능)</h2>
+  {% for p in prompt_files %}
+    <div class="prompt-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <strong>{{ p.filename }}</strong>
+        <a class="btn btn-outline" href="https://github.com/{{ github_repo }}/blob/main/prompts/{{ p.filename }}" target="_blank" rel="noopener">GitHub에서 보기 ↗</a>
+      </div>
+      <pre class="prompt-pre" id="raw-prompt-{{ loop.index }}">{{ p.content }}</pre>
+      <button type="button" class="btn btn-primary" data-copy-target="raw-prompt-{{ loop.index }}">📋 프롬프트 원문 통째로 복사</button>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

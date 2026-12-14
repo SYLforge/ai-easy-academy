@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }} | {{ channel_name }}</title>
+  <link rel="stylesheet" href="{{ root_prefix }}assets/classroom.css" />
+</head>
+<body data-page-id="{{ page_id }}">
+  <header class="topbar">
+    <a class="brand" href="{{ root_prefix }}index.html">🤖 {{ channel_name }}</a>
+    <nav class="nav-links">
+      <a class="nav-pill {% if active_nav == 'home' %}active{% endif %}" href="{{ root_prefix }}index.html">📚 전체 강의</a>
+      <a class="nav-pill {% if active_nav == 'demo' %}active{% endif %}" href="{{ root_prefix }}demo/index.html">🎓 1강 따라하기 체험</a>
+      <a class="nav-pill {% if active_nav == 'setup' %}active{% endif %}" href="{{ root_prefix }}setup/index.html">🛠️ 1일 셋업 가이드</a>
+      <a class="nav-pill {% if active_nav == 'trends' %}active{% endif %}" href="{{ root_prefix }}trends/index.html">🚀 2026 트렌드·14개 채널</a>
+      <a class="nav-pill" href="https://github.com/{{ github_repo }}" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <div class="a11y-tools">
+      <button type="button" class="btn btn-outline" id="btn-font-size">가+ 글씨 크게</button>
+      <button type="button" class="btn btn-outline" id="btn-contrast">🌓 고대비</button>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="{{ root_prefix }}assets/classroom.js"></script>
+</body>
+</html>

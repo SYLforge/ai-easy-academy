@@ -1,0 +1,48 @@
+/* 2026 Editorial Bento Card System — High Contrast for Kids & Seniors */
+{% if font_regular_uri %}
+@font-face {
+  font-family: 'AcademyFont';
+  src: url('{{ font_regular_uri }}') format('truetype');
+  font-weight: 400 600;
+  font-style: normal;
+}
+{% endif %}
+{% if font_bold_uri %}
+@font-face {
+  font-family: 'AcademyFont';
+  src: url('{{ font_bold_uri }}') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+}
+{% endif %}
+
+:root {
+  --bg: #FFFDF7;
+  --surface: #FFFFFF;
+  --surface-soft: #F8FAFC;
+  --ink: #111827;
+  --muted: #475569;
+  --primary: #2563EB;
+  --primary-soft: #EFF6FF;
+  --amber: #D97706;
+  --amber-soft: #FEF3C7;
+  --emerald: #059669;
+  --emerald-soft: #ECFDF5;
+  --coral: #DC2626;
+  --coral-soft: #FEF2F2;
+  --border: #E2E8F0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'AcademyFont', 'NanumSquareRound', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}

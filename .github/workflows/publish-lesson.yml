@@ -1,0 +1,118 @@
+name: Publish AI Academy Lesson
+
+on:
+  schedule:
+    # 매주 화·목·토 09:00 KST (UTC 00:00)
+    - cron: "0 0 * * 2,4,6"
+  workflow_dispatch:
+    inputs:
+      lesson_id:
+        description: "강의 ID (비워두면 다음 pending 강의 자동 선택)"
+        required: false
+        default: ""
+      format:
+        description: "렌더링 포맷"
+        type: choice
+        options:
+          - both
+          - longform
+          - shorts
+        default: both
+      privacy:
+        description: "유튜브 공개 상태"
+        type: choice
+        options:
+          - private
+          - unlisted
+          - scheduled
+          - public
+        default: private
+      upload:
+        description: "유튜브 자동 업로드 실행"
+        type: boolean
+        default: true
+      mock_mode:
+        description: "API 키 없이 모의 테스트 모드로 실행"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-lesson
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and Korean fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies
+        run: uv sync --frozen || uv sync
+
+      - name: Install Playwright Chromium
+        run: uv run playwright install --with-deps chromium
+
+      - name: Validate required secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ inputs.mock_mode }}" != "true" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY 시크릿이 등록되어 있지 않습니다. SETUP.md를 참고해 `uv run academy setup-github`를 실행하세요."
+            exit 1
+          fi
+          if [ "${{ inputs.upload }}" = "true" ] && [ "${{ inputs.mock_mode }}" != "true" ] && [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "::warning::YOUTUBE_REFRESH_TOKEN이 없어 이번 실행은 업로드 없이 렌더링만 진행합니다."
+          fi
+
+      - name: Run automated lesson pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          ARGS="--format ${{ inputs.format || 'both' }} --privacy ${{ inputs.privacy || 'private' }}"
+          if [ -n "${{ inputs.lesson_id }}" ]; then
+            ARGS="$ARGS --lesson ${{ inputs.lesson_id }}"
+          fi
+          if [ "${{ inputs.mock_mode }}" = "true" ]; then
+            ARGS="$ARGS --mock --no-upload"
+          elif [ "${{ inputs.upload }}" = "false" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            ARGS="$ARGS --no-upload"
+          else
+            ARGS="$ARGS --upload"
+          fi
+          uv run academy run $ARGS
+
+      - name: Upload rendered videos and thumbnails as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lesson-outputs-${{ github.run_number }}
+          path: output/
+          retention-days: 14
+
+      - name: Commit updated roadmap, docs, and interactive classroom
+        if: ${{ inputs.mock_mode != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add curriculum/roadmap.yaml docs/ site/ README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(lesson): publish automated AI lesson [skip ci]"
+            git push
+          fi

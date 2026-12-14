@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    {{ base_css | safe }}
+
+    body {
+      width: 1280px;
+      height: 720px;
+      background: linear-gradient(125deg, #0F172A 0%, #1E3A8A 58%, #2563EB 100%);
+      padding: 54px 60px;
+      display: grid;
+      grid-template-columns: 1.32fr 0.88fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: #FACC15;
+      color: #111827;
+      font-size: 36px;
+      font-weight: 900;
+      padding: 12px 28px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .headline {
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1.18;
+      color: #FFFFFF;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      white-space: pre-line;
+    }
+
+    .headline span.accent {
+      color: #FDE047;
+    }
+
+    .footer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      padding: 10px 24px;
+      border-radius: 999px;
+    }
+
+    .right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .art-frame {
+      width: 450px;
+      height: 450px;
+      border-radius: 44px;
+      background: #FFFDF7;
+      padding: 16px;
+      border: 6px solid #FACC15;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .art-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="left">
+    <div class="badge">{{ badge }}</div>
+    <div class="headline">{{ line1 }}
+<span class="accent">{{ line2 }}</span></div>
+    <div class="footer-tag">✨ {{ channel_name }} · 무료 복붙 + 타이머</div>
+  </div>
+  <div class="right">
+    <div class="art-frame">
+      <img src="{{ image_uri }}" alt="알리" />
+    </div>
+  </div>
+</body>
+</html>

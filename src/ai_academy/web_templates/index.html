@@ -1,0 +1,56 @@
+{% extends "base_web.html" %}
+{% block content %}
+<section class="card" style="background: linear-gradient(135deg, #EFF6FF, #FFFDF7);">
+  <span class="badge">2026 완전자동화 교육 플랫폼</span>
+  <span class="badge badge-emerald">ChatGPT Plus ($20/월) + 무료 AI 툴</span>
+  <h1>🤖 모두의 AI 교실 — 초등학생부터 어르신까지 5분 AI 마스터</h1>
+  <p style="font-size:1.1em;">영상만 보고 끝내지 마세요! <strong>링크 타고 들어가서 · 프롬프트 통째로 복붙하고 · 오른쪽 타이머로 시간까지 재면서</strong> 누구나 쉽게 따라 할 수 있습니다.</p>
+  <div class="action-row">
+    <a class="btn btn-primary" href="demo/index.html">🎓 1강 인터랙티브 교실 바로 체험하기</a>
+    <a class="btn btn-emerald" href="setup/index.html">🛠️ 운영자 1일 셋업 가이드 (타이머 포함)</a>
+    <a class="btn btn-outline" href="trends/index.html">🚀 2026 트렌드 · 14개 채널 · 투명 프롬프트</a>
+  </div>
+</section>
+
+{% for track in roadmap.tracks %}
+<section class="card">
+  <h2>{{ track.title }}</h2>
+  <p style="color:var(--muted); margin-top:-6px;">{{ track.description }}</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>강의</th>
+          <th>주제 &amp; 생활 예시</th>
+          <th>참고 채널</th>
+          <th>예상</th>
+          <th>바로가기</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lesson in track.lessons %}
+        <tr>
+          <td><strong>{{ lesson.lesson_id }}</strong><br><span class="badge">{{ lesson.difficulty }}</span></td>
+          <td>
+            <strong>{{ lesson.title }}</strong><br>
+            <span style="color:var(--muted); font-size:0.9em;">예시: {{ lesson.everyday_example }}</span>
+          </td>
+          <td style="font-size:0.9em;">{{ lesson.inspired_by }}</td>
+          <td>⏱️ {{ lesson.estimated_minutes }}분</td>
+          <td>
+            {% if lesson.lesson_id in available_lessons %}
+              <a class="btn btn-primary" href="lessons/{{ lesson.lesson_id }}/index.html">따라하기 열기</a>
+            {% elif lesson.lesson_id == 'L001' %}
+              <a class="btn btn-emerald" href="demo/index.html">체험판 열기</a>
+            {% else %}
+              <a class="btn btn-outline" href="{{ lesson.tool_url }}" target="_blank" rel="noopener">실습 사이트 ↗</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

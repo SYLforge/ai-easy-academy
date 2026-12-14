@@ -1,0 +1,133 @@
+{% extends "base_web.html" %}
+{% block content %}
+<div class="classroom-grid">
+  <div>
+    <section class="card">
+      <div>
+        <span class="badge">{{ lesson.lesson_id }}</span>
+        <span class="badge badge-amber">⏱️ 예상 {{ script.estimated_total_minutes }}분</span>
+        <span class="badge badge-emerald">{{ lesson.difficulty }}</span>
+      </div>
+      <h1>{{ lesson.title }}</h1>
+      <p style="color: var(--muted); font-weight: 700;">{{ track.title }} · 참고 트렌드: {{ lesson.inspired_by or '2026 표준' }}</p>
+
+      {% if lesson.longform_video_id %}
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/{{ lesson.longform_video_id }}" title="{{ script.youtube_title }}" allowfullscreen></iframe>
+        </div>
+      {% else %}
+        <div class="prompt-card" style="background: var(--primary-soft); border-color: var(--primary);">
+          <strong>🎬 따라하기 실습실 미리보기 모드</strong>
+          <div style="margin-top: 6px;">유튜브 영상이 업로드되면 이 자리에 바로 재생 화면이 나타납니다. 지금도 아래 버튼과 오른쪽 타이머로 바로 연습하실 수 있어요!</div>
+        </div>
+      {% endif %}
+
+      <div class="action-row">
+        <a class="btn btn-primary" href="{{ script.primary_tool_url }}" target="_blank" rel="noopener">🌐 {{ script.primary_tool_name }} 사이트 바로 열기 ↗</a>
+        <a class="btn btn-emerald" href="prompts.txt" download="{{ lesson.lesson_id }}_prompts.txt">⬇ 프롬프트 모음(.txt) 다운로드</a>
+        <a class="btn btn-outline" href="guide.md" download="{{ lesson.lesson_id }}_guide.md">⬇ 요약 가이드(.md) 다운로드</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📋 1. 통째로 복사해서 쓰는 프롬프트 (클릭 1번 복붙)</h2>
+      {% for cp in script.copyable_prompts %}
+        <div class="prompt-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong style="font-size:1.1em;">{{ cp.title }}</strong>
+              <div style="color:var(--muted); font-size:0.9em;">{{ cp.description }}</div>
+            </div>
+            <a class="btn btn-outline" href="{{ cp.tool_url }}" target="_blank" rel="noopener">{{ cp.tool_name }} 열기 ↗</a>
+          </div>
+          <pre class="prompt-pre" id="prompt-{{ loop.index }}">{{ cp.prompt_text }}</pre>
+          <button type="button" class="btn btn-primary" data-copy-target="prompt-{{ loop.index }}">📋 프롬프트 통째로 복사하기</button>
+        </div>
+      {% endfor %}
+    </section>
+
+    {% if comparison %}
+    <section class="card">
+      <h2>🔍 2. ❌ 나쁜 질문 vs ✅ 맥락 있는 좋은 질문</h2>
+      <div class="compare-grid">
+        <div class="compare-bad">
+          <strong>❌ 아쉬운 질문</strong>
+          <p style="font-weight:800;">"{{ comparison.bad_prompt }}"</p>
+          <div style="color:var(--muted);">{{ comparison.bad_result_note }}</div>
+        </div>
+        <div class="compare-good">
+          <strong>✅ 좋은 질문</strong>
+          <p style="font-weight:800;">"{{ comparison.good_prompt }}"</p>
+          <div style="color:var(--muted);">{{ comparison.good_result_note }}</div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if script.glossary %}
+    <section class="card">
+      <h2>📖 3. 초등학생·어르신을 위한 쉬운 말 사전</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>용어</th><th>쉬운 뜻</th><th>생활 비유</th></tr>
+          </thead>
+          <tbody>
+            {% for g in script.glossary %}
+              <tr>
+                <td><strong>{{ g.term }}</strong></td>
+                <td>{{ g.easy_meaning }}</td>
+                <td>{{ g.analogy }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="sidebar-sticky">
+    <div class="timer-box">
+      <div style="font-weight:800; opacity:0.9;">⏱️ 실시간 따라하기 스톱워치</div>
+      <div class="timer-display" id="timer-display">00:00</div>
+      <div class="timer-controls">
+        <button type="button" class="timer-btn primary" id="timer-start">▶ 측정 시작</button>
+        <button type="button" class="timer-btn" id="timer-pause">⏸ 일시정지</button>
+        <button type="button" class="timer-btn" id="timer-reset">↺ 초기화</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div id="progress-label" style="margin-top:8px; font-weight:800;">0 / {{ script.follow_along_steps|length }} 단계 완료</div>
+    </div>
+
+    <div class="card" style="padding:18px;">
+      <h2 style="margin-bottom:12px;">✅ 옆에 띄워두고 따라 하기</h2>
+      {% for st in script.follow_along_steps %}
+        <div class="step-card" data-step="s{{ st.step_number }}">
+          <div class="step-header">
+            <input type="checkbox" class="step-checkbox" aria-label="{{ st.title }}" />
+            <div style="flex:1;">
+              <div class="step-title">{{ st.step_number }}단계. {{ st.title }}</div>
+              <div class="step-meta">
+                예상 {{ (st.est_seconds // 60) if st.est_seconds >= 60 else st.est_seconds }}{{ '분' if st.est_seconds >= 60 else '초' }}
+                <span class="step-actual-time" style="color:var(--emerald); margin-left:8px;"></span>
+              </div>
+              <div class="step-desc">{{ st.instruction }}</div>
+              {% if st.action_url %}
+                <div style="margin-top:10px;">
+                  <a class="btn btn-outline" href="{{ st.action_url }}" target="_blank" rel="noopener">{{ st.action_label or '사이트 열기 ↗' }}</a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+
+      <div id="celebration-box" class="celebration">
+        <strong style="font-size:1.15em;">🏆 오늘 강의 따라하기 완주!</strong>
+        <p id="celebration-summary" style="margin:6px 0 0;"></p>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

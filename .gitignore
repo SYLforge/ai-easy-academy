@@ -1,0 +1,34 @@
+# Secrets & Credentials (NEVER commit to public repo)
+.env
+.env.*
+!.env.example
+secrets/
+*client_secret*.json
+*token*.json
+*.pem
+*.key
+
+# Build & Rendered Outputs
+build/
+output/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.tmp
+
+# Python & Tooling
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
